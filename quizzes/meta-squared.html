@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meta Squared Quiz</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --surface-hover: #243044;
+      --text: #e7ecf3;
+      --muted: #8b9cb3;
+      --accent: #6ee7b7;
+      --accent-dim: #34d399;
+      --wrong: #f87171;
+      --correct: #4ade80;
+      --border: #2d3a4f;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+      transition: color 0.15s;
+    }
+
+    .back-link:hover { color: var(--accent); }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      margin-bottom: 2rem;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+
+    .question-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .question-meta {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-dim);
+      margin-bottom: 0.75rem;
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 0.85rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .option:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: var(--accent-dim);
+    }
+
+    .option:disabled { cursor: default; opacity: 0.85; }
+
+    .option.selected { border-color: var(--accent); }
+    .option.correct { border-color: var(--correct); background: rgba(74, 222, 128, 0.1); }
+    .option.wrong { border-color: var(--wrong); background: rgba(248, 113, 113, 0.1); }
+
+    .explanation {
+      margin-top: 1.25rem;
+      padding: 1rem;
+      background: rgba(110, 231, 183, 0.08);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: none;
+    }
+
+    .explanation.visible { display: block; }
+
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .btn {
+      padding: 0.7rem 1.4rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    .btn-primary:hover:not(:disabled) { opacity: 0.9; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .score-card {
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+    }
+
+    .score-card h2 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .score-card .score-num {
+      font-size: 3.5rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+      margin: 1rem 0;
+    }
+
+    .score-card p { color: var(--muted); margin-bottom: 1.5rem; }
+
+    .score-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .hidden { display: none !important; }
+
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a class="back-link" href="../index.html">← Back to menu</a>
+
+    <header>
+      <h1>Meta Squared</h1>
+      <p>A self-referential quiz about its own creation. 10 questions. No frameworks. Just HTML, CSS, and JavaScript.</p>
+    </header>
+
+    <div class="progress-bar" aria-hidden="true">
+      <div class="progress-fill" id="progress"></div>
+    </div>
+
+    <div id="quiz-area"></div>
+
+    <div id="results" class="question-card score-card hidden">
+      <h2>Quiz Complete</h2>
+      <div class="score-num" id="final-score"></div>
+      <p id="score-message"></p>
+      <div class="score-actions">
+        <button class="btn btn-primary" id="restart-btn">Take it again</button>
+        <a class="btn btn-ghost" href="../index.html">Back to menu</a>
+      </div>
+    </div>
+
+    <footer>
+      Built on <span id="build-date"></span> · 10 questions
+    </footer>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        category: "The Request",
+        text: "What did the user ask for?",
+        options: [
+          "A quiz about world history",
+          "A quiz about how the quiz was made",
+          "A spreadsheet of quiz statistics",
+          "A Python script to generate random trivia"
+        ],
+        correct: 1,
+        explanation: "The entire premise is meta: you asked for a quiz whose subject is its own creation. Every question here traces that journey."
+      },
+      {
+        category: "Architecture",
+        text: "What technology stack powers this quiz?",
+        options: [
+          "React + Vite + TypeScript",
+          "A single HTML file with embedded CSS and JavaScript",
+          "A WordPress plugin",
+          "Python Flask with a SQLite database"
+        ],
+        correct: 1,
+        explanation: "Zero dependencies. One file you can double-click to open. The quiz is deliberately simple so the 'how it was made' story stays honest."
+      },
+      {
+        category: "Data Model",
+        text: "Where do the quiz questions live?",
+        options: [
+          "Fetched from a REST API at runtime",
+          "Hard-coded in a JavaScript array called <code>questions</code>",
+          "Parsed from a CSV file on disk",
+          "Generated by an AI on each page load"
+        ],
+        correct: 1,
+        explanation: "Each question is an object with category, text, options, correct index, and explanation. The array sits right in the &lt;script&gt; block below the HTML."
+      },
+      {
+        category: "UI Flow",
+        text: "What happens after you pick an answer?",
+        options: [
+          "The page reloads with the next question",
+          "You click Confirm, then options lock and feedback appears",
+          "A modal asks you to sign in",
+          "Nothing — you must click Submit on a separate form"
+        ],
+        correct: 1,
+        explanation: "Selecting an option only highlights your choice. You must click Confirm to lock it in — then correct/wrong styling appears and the explanation reveals itself before you hit Next."
+      },
+      {
+        category: "State Management",
+        text: "How does the quiz track your progress?",
+        options: [
+          "Redux store with middleware",
+          "Local variables: current index, score, and a render function that rebuilds the DOM",
+          "Cookies persisted for 30 days",
+          "URL hash routing (#/q/3)"
+        ],
+        correct: 1,
+        explanation: "No framework state. Plain variables (<code>current</code>, <code>score</code>) and a <code>render()</code> function swap out the question card contents. Minimal and readable."
+      },
+      {
+        category: "Styling",
+        text: "How was the visual design implemented?",
+        options: [
+          "Tailwind CSS via CDN",
+          "CSS custom properties in a &lt;style&gt; block (dark theme, card layout, accent green)",
+          "Bootstrap 5 grid system",
+          "Inline styles on every element"
+        ],
+        correct: 1,
+        explanation: "CSS variables define the palette. Cards, buttons, and progress bar are all hand-written — no design system, no build pipeline."
+      },
+      {
+        category: "Scoring",
+        text: "When do you see your final score?",
+        options: [
+          "After every single question",
+          "Only if you answer all questions correctly on the first try",
+          "After the last question, on a results screen with a restart button",
+          "Never — this quiz doesn't keep score"
+        ],
+        correct: 2,
+        explanation: "The results card stays hidden until you finish. It shows your score out of total, a message based on performance, and a button to loop back to question zero."
+      },
+      {
+        category: "Deployment",
+        text: "What's required to run this quiz?",
+        options: [
+          "Node.js, npm install, and npm run dev",
+          "A Docker container on port 8080",
+          "Just open the HTML file in a browser — no server needed",
+          "A paid hosting account with PHP support"
+        ],
+        correct: 2,
+        explanation: "Static HTML. No backend, no bundler, no environment variables. That's a feature: the quiz is as portable as the story of how it was made."
+      },
+      {
+        category: "Your Feedback",
+        text: "Why is there a Confirm button after picking an answer?",
+        options: [
+          "Browsers require it by law",
+          "You asked for it — so you can pick an answer, then lock it in on purpose",
+          "It sends your answer to a server for grading",
+          "It randomly shuffles the answer choices"
+        ],
+        correct: 1,
+        explanation: "You requested a confirm step. Now clicking an answer only highlights it; Confirm is what actually submits your choice and shows right/wrong feedback."
+      },
+      {
+        category: "Scaling Up",
+        text: "How would a developer make this quiz longer?",
+        options: [
+          "Rewrite the entire app in a different language",
+          "Add more question objects to the <code>questions</code> array — the rest updates automatically",
+          "Change the browser zoom level",
+          "Delete the CSS so more questions fit on screen"
+        ],
+        correct: 1,
+        explanation: "The quiz length comes from <code>questions.length</code>. Add two more objects to the array and you get a 10-question quiz — no other code needs to change."
+      }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let answered = false;
+    let selectedIndex = null;
+    const questionAnswers = new Array(questions.length).fill(null);
+
+    const quizArea = document.getElementById("quiz-area");
+    const results = document.getElementById("results");
+    const progress = document.getElementById("progress");
+
+    document.getElementById("build-date").textContent = new Date().toLocaleDateString(undefined, {
+      year: "numeric", month: "long", day: "numeric"
+    });
+
+    function updateScore() {
+      score = questionAnswers.reduce((sum, ans, i) =>
+        ans !== null && ans === questions[i].correct ? sum + 1 : sum, 0);
+    }
+
+    function applyAnswerUI(index) {
+      const q = questions[current];
+      const options = document.querySelectorAll(".option");
+      const explanation = document.getElementById("explanation");
+      const confirmBtn = document.getElementById("confirm-btn");
+      const nextBtn = document.getElementById("next-btn");
+
+      answered = true;
+      selectedIndex = index;
+
+      options.forEach((btn, i) => {
+        btn.disabled = true;
+        btn.classList.remove("selected");
+        if (i === q.correct) btn.classList.add("correct");
+        else if (i === index) btn.classList.add("wrong");
+      });
+
+      explanation.classList.add("visible");
+      confirmBtn.classList.add("hidden");
+      nextBtn.classList.remove("hidden");
+    }
+
+    function render() {
+      progress.style.width = `${((current) / questions.length) * 100}%`;
+
+      if (current >= questions.length) {
+        showResults();
+        return;
+      }
+
+      answered = false;
+      selectedIndex = null;
+      const q = questions[current];
+      const savedAnswer = questionAnswers[current];
+
+      quizArea.innerHTML = `
+        <div class="question-card">
+          <div class="question-meta">Question ${current + 1} of ${questions.length} · ${q.category}</div>
+          <div class="question-text">${q.text}</div>
+          <div class="options" id="options">
+            ${q.options.map((opt, i) => `
+              <button class="option" data-index="${i}">${opt}</button>
+            `).join("")}
+          </div>
+          <div class="explanation" id="explanation">${q.explanation}</div>
+          <div class="nav-row">
+            <button class="btn btn-ghost" id="prev-btn" ${current === 0 ? "disabled" : ""}>Back</button>
+            <div class="nav-actions">
+              <button class="btn btn-primary" id="confirm-btn" disabled>Confirm</button>
+              <button class="btn btn-primary hidden" id="next-btn">${current === questions.length - 1 ? "See results" : "Next"}</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll(".option").forEach(btn => {
+        btn.addEventListener("click", () => highlightSelection(+btn.dataset.index));
+      });
+
+      document.getElementById("prev-btn").addEventListener("click", () => {
+        if (current > 0) { current--; render(); }
+      });
+
+      document.getElementById("confirm-btn").addEventListener("click", confirmAnswer);
+
+      document.getElementById("next-btn").addEventListener("click", () => {
+        current++;
+        render();
+      });
+
+      if (savedAnswer !== null) {
+        applyAnswerUI(savedAnswer);
+      }
+    }
+
+    function highlightSelection(index) {
+      if (answered) return;
+      selectedIndex = index;
+
+      document.querySelectorAll(".option").forEach((btn, i) => {
+        btn.classList.toggle("selected", i === index);
+      });
+
+      document.getElementById("confirm-btn").disabled = false;
+    }
+
+    function confirmAnswer() {
+      if (answered || selectedIndex === null) return;
+
+      questionAnswers[current] = selectedIndex;
+      updateScore();
+      applyAnswerUI(selectedIndex);
+    }
+
+    function showResults() {
+      quizArea.classList.add("hidden");
+      results.classList.remove("hidden");
+      progress.style.width = "100%";
+
+      const pct = Math.round((score / questions.length) * 100);
+      document.getElementById("final-score").textContent = `${score}/${questions.length}`;
+      document.getElementById("score-message").textContent =
+        pct === 100 ? "Perfect. You truly understand how this quiz was made." :
+        pct >= 75 ? "Solid. You get the gist of the meta creation story." :
+        pct >= 50 ? "Not bad — maybe re-read the explanations and try again." :
+        "The quiz is literally about itself. Give it another go!";
+    }
+
+    document.getElementById("restart-btn").addEventListener("click", () => {
+      current = 0;
+      score = 0;
+      questionAnswers.fill(null);
+      quizArea.classList.remove("hidden");
+      results.classList.add("hidden");
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

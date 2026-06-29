@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Menu</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --surface-hover: #243044;
+      --text: #e7ecf3;
+      --muted: #8b9cb3;
+      --accent: #6ee7b7;
+      --accent-dim: #34d399;
+      --border: #2d3a4f;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .quiz-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      list-style: none;
+    }
+
+    .quiz-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 1.1rem 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+
+    .quiz-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent-dim);
+    }
+
+    .quiz-btn:active {
+      transform: scale(0.99);
+    }
+
+    .quiz-btn-title {
+      display: block;
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .quiz-btn-desc {
+      display: block;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .quiz-btn-meta {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-dim);
+      margin-top: 0.5rem;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Quiz Menu</h1>
+      <p>Pick a quiz to play. More will show up here as they're created.</p>
+    </header>
+
+    <ul class="quiz-list" id="quiz-list"></ul>
+
+    <footer>
+      Open <code>index.html</code> to start · No server required
+    </footer>
+  </div>
+
+  <script>
+    const quizzes = [
+      {
+        title: "Meta Squared",
+        description: "A quiz about how the quiz was made — 10 self-referential questions.",
+        href: "quizzes/meta-squared.html",
+        meta: "10 questions"
+      }
+    ];
+
+    const list = document.getElementById("quiz-list");
+
+    quizzes.forEach(quiz => {
+      const li = document.createElement("li");
+      li.innerHTML = `
+        <a class="quiz-btn" href="${quiz.href}">
+          <span class="quiz-btn-title">${quiz.title}</span>
+          <span class="quiz-btn-desc">${quiz.description}</span>
+          <span class="quiz-btn-meta">${quiz.meta}</span>
+        </a>
+      `;
+      list.appendChild(li);
+    });
+  </script>
+</body>
+</html>
